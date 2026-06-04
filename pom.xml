@@ -8,52 +8,35 @@
 	<artifactId>websphere-cafe-modules</artifactId>
 	<version>0.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
-	<name>WebSphere Cafe (GWT + J2EE + EAR)</name>
+	<name>WebSphere Cafe (GWT + Spring on Tomcat)</name>
 
-	<description>Sample J2EE application demonstrating a GWT 2.8.2 client communicating with
-	    a Java EE 7 backend via GWT-RPC, packaged as an EAR and deployed to WebSphere
-	    Application Server traditional V9.0.</description>
+	<description>Sample application: GWT 2.8.2 client (unchanged) communicating with a
+	    Spring Framework 6 / Spring MVC backend via GWT-RPC, packaged as a WAR and
+	    deployed to standalone Apache Tomcat 10 (jakarta.* namespace, Java 17,
+	    HikariCP-managed IBM DB2 datasource).</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<maven.compiler.source>1.8</maven.compiler.source>
-		<maven.compiler.target>1.8</maven.compiler.target>
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
+
+		<!-- GWT client compiler stays on 2.8.2 (no client recompile needed);
+		     server-side servlet uses gwt-servlet-jakarta 2.12.1 for jakarta.servlet. -->
 		<gwt.version>2.8.2</gwt.version>
-		<javaee.version>7.0</javaee.version>
+		<gwt.servlet.jakarta.version>2.12.1</gwt.servlet.jakarta.version>
+
+		<spring.version>6.1.14</spring.version>
+		<hibernate.version>6.4.10.Final</hibernate.version>
+		<hikari.version>5.1.0</hikari.version>
+		<db2.version>11.5.9.0</db2.version>
+		<jakarta.servlet.version>6.0.0</jakarta.servlet.version>
+		<jakarta.persistence.version>3.1.0</jakarta.persistence.version>
+		<jakarta.annotation.version>2.1.1</jakarta.annotation.version>
+		<jakarta.transaction.version>2.0.1</jakarta.transaction.version>
+		<slf4j.version>2.0.13</slf4j.version>
 	</properties>
 
 	<modules>
-		<module>websphere-cafe-ejb</module>
 		<module>websphere-cafe-web</module>
-		<module>websphere-cafe-ear</module>
 	</modules>
-
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>javax</groupId>
-				<artifactId>javaee-api</artifactId>
-				<version>${javaee.version}</version>
-				<scope>provided</scope>
-			</dependency>
-			<dependency>
-				<groupId>com.google.gwt</groupId>
-				<artifactId>gwt-user</artifactId>
-				<version>${gwt.version}</version>
-				<scope>provided</scope>
-			</dependency>
-			<dependency>
-				<groupId>com.google.gwt</groupId>
-				<artifactId>gwt-servlet</artifactId>
-				<version>${gwt.version}</version>
-				<scope>runtime</scope>
-			</dependency>
-			<dependency>
-				<groupId>com.google.gwt</groupId>
-				<artifactId>gwt-dev</artifactId>
-				<version>${gwt.version}</version>
-				<scope>provided</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 </project>

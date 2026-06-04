@@ -19,45 +19,130 @@
 	</properties>
 
 	<dependencies>
+		<!--
+		    Server-side GWT-RPC, jakarta.servlet-compatible. Must appear BEFORE
+		    gwt-user in this dependency list so its RemoteServiceServlet (the
+		    jakarta one) wins on the compile classpath over gwt-user's
+		    javax-flavored copy of the same class.
+		-->
 		<dependency>
-			<groupId>javax</groupId>
-			<artifactId>javaee-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>websphere-cafe</groupId>
-			<artifactId>websphere-cafe-ejb</artifactId>
-			<version>${project.version}</version>
-			<type>ejb</type>
-			<scope>provided</scope>
+			<groupId>org.gwtproject</groupId>
+			<artifactId>gwt-servlet-jakarta</artifactId>
+			<version>${gwt.servlet.jakarta.version}</version>
 		</dependency>
 
-		<!-- GWT: gwt-user is compile-time only; gwt-servlet ships in WEB-INF/lib. -->
+		<!-- Servlet 6.0 (jakarta) -->
+		<dependency>
+			<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
+			<version>${jakarta.servlet.version}</version>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.annotation</groupId>
+			<artifactId>jakarta.annotation-api</artifactId>
+			<version>${jakarta.annotation.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.transaction</groupId>
+			<artifactId>jakarta.transaction-api</artifactId>
+			<version>${jakarta.transaction.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.persistence</groupId>
+			<artifactId>jakarta.persistence-api</artifactId>
+			<version>${jakarta.persistence.version}</version>
+		</dependency>
+
+		<!-- Spring Framework 6 (no Spring Boot) -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-webmvc</artifactId>
+			<version>${spring.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-orm</artifactId>
+			<version>${spring.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context</artifactId>
+			<version>${spring.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-tx</artifactId>
+			<version>${spring.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-jdbc</artifactId>
+			<version>${spring.version}</version>
+		</dependency>
+
+		<!-- JPA provider -->
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-core</artifactId>
+			<version>${hibernate.version}</version>
+		</dependency>
+
+		<!-- Connection pool -->
+		<dependency>
+			<groupId>com.zaxxer</groupId>
+			<artifactId>HikariCP</artifactId>
+			<version>${hikari.version}</version>
+		</dependency>
+
+		<!-- IBM DB2 JDBC driver -->
+		<dependency>
+			<groupId>com.ibm.db2</groupId>
+			<artifactId>jcc</artifactId>
+			<version>${db2.version}</version>
+		</dependency>
+
+		<!--
+		    GWT client compile-time only. gwt-user contains both client-side
+		    packages (com.google.gwt.user.client.*) AND a javax-flavored
+		    server-side RemoteServiceServlet. Marking it provided keeps it
+		    OUT of the WAR; the gwt-servlet-jakarta dependency at the top
+		    of this list ensures the jakarta RemoteServiceServlet wins on
+		    the compile classpath.
+		-->
 		<dependency>
 			<groupId>com.google.gwt</groupId>
 			<artifactId>gwt-user</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.google.gwt</groupId>
-			<artifactId>gwt-servlet</artifactId>
+			<version>${gwt.version}</version>
+			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.google.gwt</groupId>
 			<artifactId>gwt-dev</artifactId>
+			<version>${gwt.version}</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- Logging (Hibernate / Spring use SLF4J) -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-jdk14</artifactId>
+			<version>${slf4j.version}</version>
 		</dependency>
 	</dependencies>
 
 	<build>
-		<finalName>websphere-cafe-web</finalName>
+		<finalName>websphere-cafe</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.8.0</version>
+				<version>3.13.0</version>
 			</plugin>
 
 			<plugin>
 				<artifactId>maven-war-plugin</artifactId>
-				<version>3.2.2</version>
+				<version>3.4.0</version>
 				<configuration>
 					<failOnMissingWebXml>true</failOnMissingWebXml>
 				</configuration>

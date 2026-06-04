@@ -1,41 +1,40 @@
-package cafe.ejb;
+package cafe.service;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.ejb.Stateless;
-import javax.ejb.TransactionAttribute;
-import javax.ejb.TransactionAttributeType;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import cafe.model.entity.Coffee;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 /**
- * Stateless session bean exposing Cafe CRUD operations.
+ * Spring-managed Cafe service exposing CRUD operations against the
+ * {@link Coffee} JPA entity.
  * <p>
- * Container-managed JPA {@link EntityManager} bound to the
- * {@code coffees} persistence unit (JTA datasource
- * {@code jdbc/WebSphereCafeDB}).
+ * Replaces the previous {@code @Stateless} EJB ({@code CafeServiceBean})
+ * with a Spring {@code @Service}. Transactions are managed by Spring's
+ * {@code JpaTransactionManager} configured in {@code AppConfig}.
  */
-@Stateless
-@TransactionAttribute(TransactionAttributeType.REQUIRED)
-public class CafeServiceBean implements CafeServiceLocal {
+@Service
+@Transactional
+public class CafeService {
 
 	private static final Logger logger = Logger.getLogger(MethodHandles.lookup().lookupClass().getName());
 
-	@PersistenceContext(unitName = "coffees")
+	@PersistenceContext
 	private EntityManager entityManager;
 
-	@Override
+	@Transactional(readOnly = true)
 	public List<Coffee> getAllCoffees() {
 		logger.log(Level.INFO, "Finding all coffees.");
 		return entityManager.createNamedQuery("findAllCoffees", Coffee.class).getResultList();
 	}
 
-	@Override
 	public Coffee createCoffee(Coffee coffee) {
 		logger.log(Level.INFO, "Persisting new coffee {0}.", coffee);
 		entityManager.persist(coffee);
@@ -43,7 +42,6 @@ public class CafeServiceBean implements CafeServiceLocal {
 		return coffee;
 	}
 
-	@Override
 	public void deleteCoffee(long coffeeId) {
 		logger.log(Level.INFO, "Removing coffee {0}.", coffeeId);
 		Coffee coffee = entityManager.find(Coffee.class, coffeeId);
@@ -52,7 +50,7 @@ public class CafeServiceBean implements CafeServiceLocal {
 		}
 	}
 
-	@Override
+	@Transactional(readOnly = true)
 	public Coffee findCoffee(long coffeeId) {
 		logger.log(Level.INFO, "Finding coffee {0}.", coffeeId);
 		return entityManager.find(Coffee.class, coffeeId);

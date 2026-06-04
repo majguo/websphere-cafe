@@ -6,31 +6,41 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.ejb.EJB;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.context.support.SpringBeanAutowiringSupport;
 
-import com.google.gwt.user.server.rpc.RemoteServiceServlet;
+import com.google.gwt.user.server.rpc.jakarta.RemoteServiceServlet;
 
 import cafe.client.CafeService;
-import cafe.ejb.CafeServiceLocal;
 import cafe.model.entity.Coffee;
 import cafe.shared.CoffeeDTO;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletException;
 
 /**
- * Server-side GWT-RPC endpoint. Extends GWT's {@link RemoteServiceServlet}
- * (which is itself an {@link javax.servlet.http.HttpServlet}) and delegates
- * all business logic to the {@link CafeServiceLocal} stateless session bean
- * injected via {@code @EJB}.
+ * Server-side GWT-RPC endpoint.
  * <p>
- * Translates between the {@link Coffee} JPA entity (server-only) and the
- * {@link CoffeeDTO} transfer object (shared with the GWT client).
+ * Extends {@link RemoteServiceServlet} from {@code gwt-servlet-jakarta}
+ * (a {@code jakarta.servlet.http.HttpServlet}) and delegates business
+ * logic to the Spring-managed {@link cafe.service.CafeService} bean.
+ * <p>
+ * Because servlets are instantiated by the servlet container (Tomcat),
+ * not Spring, autowiring is wired up explicitly in {@link #init} via
+ * {@link SpringBeanAutowiringSupport#processInjectionBasedOnCurrentContext}.
  */
 public class CafeServiceImpl extends RemoteServiceServlet implements CafeService {
 
 	private static final long serialVersionUID = 1L;
 	private static final Logger logger = Logger.getLogger(MethodHandles.lookup().lookupClass().getName());
 
-	@EJB
-	private CafeServiceLocal cafeService;
+	@Autowired
+	private cafe.service.CafeService cafeService;
+
+	@Override
+	public void init(ServletConfig config) throws ServletException {
+		super.init(config);
+		SpringBeanAutowiringSupport.processInjectionBasedOnCurrentContext(this);
+	}
 
 	@Override
 	public List<CoffeeDTO> getAllCoffees() {
