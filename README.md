@@ -1,41 +1,126 @@
-# Websphere Cafe
+# WebSphere Cafe — GWT + J2EE + EAR sample
 
-This is the basic Java EE application used throughout the WebSphere on Azure demos.
-It is a simple CRUD application. It uses Maven and Java EE 7 (JAX-RS, EJB, CDI, JPA, JSF, Bean Validation).
+A small CRUD sample designed to exhibit the **canonical "legacy WebSphere
+traditional" source profile**:
 
-## Getting Started
+| Aspect | This project |
+|---|---|
+| Client | **GWT 2.8.2** (Java compiled to JavaScript) |
+| Client ↔ Server protocol | **GWT-RPC** (`text/x-gwt-rpc` POST) |
+| Server-side framework | **Java EE 7** (`@Stateless` EJB, JPA, container-managed transactions) |
+| Packaging | **EAR** (EJB JAR + WAR) |
+| Target runtime | **WebSphere Application Server traditional V9.0** (JDK 8, `javax.*`) |
 
-### Prerequisites
+It is intentionally written to match the source side of a typical
+"GWT + J2EE on WebSphere traditional → Spring + REST/SPA on Tomcat"
+modernization scenario.
 
-You need to have the following software components installed for packaging the application.
-
-* Install a Java SE implementation (for example, [Eclipse Open J9](https://www.eclipse.org/openj9/)).
-* Install [Maven](https://maven.apache.org/download.cgi) 3.5.0 or higher.
-
-### Packaging the application
-
-Follow steps below to package the application.
+## Module layout
 
 ```
-git clone git@github.com:Azure-Samples/websphere-cafe.git
-cd websphere-cafe
+websphere-cafe/                          (pom)
+├── websphere-cafe-ejb/                  (ejb)
+│   └── cafe.ejb.CafeServiceBean         @Stateless, @PersistenceContext
+│       cafe.model.entity.Coffee         JPA @Entity
+│       META-INF/persistence.xml         JTA, jdbc/WebSphereCafeDB
+│
+├── websphere-cafe-web/                  (war)
+│   ├── cafe/Cafe.gwt.xml                GWT module descriptor
+│   ├── cafe.client.Cafe                 EntryPoint
+│   ├── cafe.client.CafeService(Async)   @RemoteServiceRelativePath("cafe")
+│   ├── cafe.shared.CoffeeDTO            GWT-serializable DTO
+│   ├── cafe.server.CafeServiceImpl      extends RemoteServiceServlet, @EJB
+│   └── webapp/Cafe.html, web.xml, ibm-web-ext.xml
+│
+└── websphere-cafe-ear/                  (ear)
+    └── META-INF/application.xml         + ibm-application-bnd.xml
+```
+
+## Runtime URL plan
+
+| Resource | URL on WAS |
+|---|---|
+| Host page | `https://<host>:9443/websphere-cafe/Cafe.html` |
+| GWT bootstrap | `…/websphere-cafe/cafe/cafe.nocache.js` |
+| GWT-RPC endpoint | `…/websphere-cafe/cafe/cafe`  (POST, `Content-Type: text/x-gwt-rpc`) |
+
+Computed as:
+`<context-root from application.xml>` + `<module rename-to>` + `@RemoteServiceRelativePath("cafe")`.
+
+## Prerequisites
+
+* **JDK 8** (`maven.compiler.source/target = 1.8`).
+* **Maven 3.5+**.
+* **WebSphere Application Server traditional V9.0** with a JTA-enabled JDBC
+  data source registered at JNDI name `jdbc/WebSphereCafeDB`.
+
+## Build
+
+```pwsh
 mvn clean package
 ```
 
-The package should be successfully generated and located at `<your local clone of the repo>/websphere-cafe-application/target/websphere-cafe.ear`. 
+The deployable EAR is produced at:
 
-If you don't see this, you must troubleshoot and resolve the reason why before continuing.
+```
+websphere-cafe-ear/target/websphere-cafe.ear
+```
 
-### Deploying the application
+It contains:
 
-You need to set up a traditional WebSphere server or cluster for application deployment.
-Once the server or cluster is running, create a data source with **JNDI name** as `jdbc/WebSphereCafeDB`, which is used by the application by default.
+```
+websphere-cafe.ear
+├── META-INF/application.xml
+├── websphere-cafe-ejb.jar      (the @Stateless bean + JPA entity)
+└── websphere-cafe-web.war      (the GWT compiled JS + RemoteServiceServlet)
+```
 
-Now you're able to install the generated `websphere-cafe.ear` to your server or cluster. 
+## Deploy to WebSphere traditional V9.0
 
-### Accessing the application
+1. In the WAS admin console, create a JDBC provider + data source bound to
+   JNDI name `jdbc/WebSphereCafeDB` (Derby, DB2, Oracle, or any RDBMS your
+   instance has drivers for).
+2. **Applications → New Application → New Enterprise Application** and
+   upload `websphere-cafe-ear/target/websphere-cafe.ear`.
+3. Accept defaults; ensure the context root resolves to `/websphere-cafe`.
+4. Start the application and open
+   `https://<host>:9443/websphere-cafe/Cafe.html`.
 
-Once the application is successfully installed and running, visit it using the default context root `/websphere-cafe`, for example:
+## Verifying GWT-RPC end-to-end
 
-* Http endpoint: http://<host_name>:9080/websphere-cafe
-* Https endpoint: https://<host_name>:9443/websphere-cafe
+Open the browser DevTools → **Network** tab → click any action in the UI.
+You should see:
+
+```
+POST  /websphere-cafe/cafe/cafe
+Content-Type: text/x-gwt-rpc; charset=utf-8
+→ 200 OK
+   //OK[...,...,...]
+```
+
+That round-trip proves: GWT client → `RemoteServiceServlet` →
+`@EJB CafeServiceLocal` → JPA `EntityManager` → JTA-managed DB transaction,
+all hosted by WebSphere traditional.
+
+## Why this shape?
+
+This repository is a fixture for migration tooling that discovers and
+rearchitects legacy WebSphere applications. It deliberately exhibits every
+key marker such tooling looks for:
+
+* `*.gwt.xml` module descriptor under `src/main/java`.
+* A `RemoteService` + `RemoteServiceAsync` interface pair with
+  `@RemoteServiceRelativePath`.
+* `RemoteServiceServlet` subclass mapped via `web.xml` (container-hosted,
+  **not** Spring-hosted) — `@EJB` injection works because WebSphere is the
+  servlet container.
+* `@Stateless` session bean façade with `@PersistenceContext` (container-
+  managed `EntityManager`) and `@TransactionAttribute(REQUIRED)`.
+* JTA `<jta-data-source>jdbc/WebSphereCafeDB</jta-data-source>`.
+* WebSphere-specific descriptors: `ibm-web-ext.xml`, `ibm-application-bnd.xml`.
+* EAR packaging with separate EJB JAR and WAR modules listed in
+  `application.xml`.
+
+## License
+
+See [LICENSE.md](LICENSE.md).

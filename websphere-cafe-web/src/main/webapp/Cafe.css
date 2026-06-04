@@ -1,0 +1,22 @@
+body {
+	font-family: Arial, sans-serif;
+	margin: 24px;
+}
+
+h1 {
+	color: #2a4d69;
+}
+
+.gwt-FlexTable {
+	border-collapse: collapse;
+	margin-bottom: 12px;
+}
+
+.gwt-FlexTable td {
+	border: 1px solid #ccc;
+	padding: 4px 8px;
+}
+
+.gwt-Button {
+	padding: 4px 10px;
+}

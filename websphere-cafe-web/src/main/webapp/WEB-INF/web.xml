@@ -1,36 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app version="3.1"
-    xmlns="http://xmlns.jcp.org/xml/ns/javaee"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-    xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd">
-    <context-param>
-        <param-name>javax.faces.PROJECT_STAGE</param-name>
-        <param-value>Production</param-value>
-    </context-param>
-    <servlet>
-        <servlet-name>Faces Servlet</servlet-name>
-        <servlet-class>javax.faces.webapp.FacesServlet</servlet-class>
-        <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>Faces Servlet</servlet-name>
-        <url-pattern>*.xhtml</url-pattern>
-    </servlet-mapping>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
+	version="3.1">
 
-    <servlet>
-        <servlet-name>javax.ws.rs.core.Application</servlet-name>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>javax.ws.rs.core.Application</servlet-name>
-        <url-pattern>/rest/*</url-pattern>
-    </servlet-mapping>
+	<display-name>WebSphere Cafe Web</display-name>
 
-    <session-config>
-        <session-timeout>
-            60
-        </session-timeout>
-    </session-config>
-    <welcome-file-list>
-        <welcome-file>index.xhtml</welcome-file>
-    </welcome-file-list>
+	<!--
+	    GWT-RPC servlet. The URL pattern must match:
+	        <context-root in application.xml> + module rename-to + @RemoteServiceRelativePath
+	      = /websphere-cafe + /cafe + /cafe
+	      = /websphere-cafe/cafe/cafe
+	    GWT computes the same URL on the client by combining
+	    GWT.getModuleBaseURL() ("/websphere-cafe/cafe/") with the
+	    @RemoteServiceRelativePath value ("cafe").
+	-->
+	<servlet>
+		<servlet-name>cafeService</servlet-name>
+		<servlet-class>cafe.server.CafeServiceImpl</servlet-class>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>cafeService</servlet-name>
+		<url-pattern>/cafe/cafe</url-pattern>
+	</servlet-mapping>
+
+	<welcome-file-list>
+		<welcome-file>Cafe.html</welcome-file>
+	</welcome-file-list>
 </web-app>
